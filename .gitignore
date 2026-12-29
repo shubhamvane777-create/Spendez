@@ -1,0 +1,7 @@
+.env
+.env.*
+.vercel/
+*.csv
+*backup*.json
+*.zip
+.DS_Store

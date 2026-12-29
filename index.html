@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spendez | Expense tracker and budget planner</title>
+  <meta name="description" content="Spendez helps you track expenses, plan monthly budgets and monitor savings and investments in your browser.">
+  <script>
+    // Read the saved theme before the first paint to avoid a light flash.
+    try {
+      const choice = JSON.parse(localStorage.getItem("spendly.theme"));
+      if (choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (error) { /* Keep light mode when storage is unavailable. */ }
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,700&amp;display=swap">
+  <link rel="stylesheet" href="style.css?v=7.1-public">
+  <script src="script.js?v=7.1-public" defer></script>
+</head>
+<body>
+<header class="mast">
+<div class="brand"><a class="logo" href="#overview">Spendez</a><button id="collapse" class="icon6" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></svg></button></div>
+<button id="menu" aria-label="Open navigation" popovertarget="sidebar">☰</button><nav id="sidebar" aria-label="Main">
+<a href="#overview" title="Overview" aria-label="Overview"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg><span>Overview</span></a>
+<a href="#transactions" title="Transactions" aria-label="Transactions"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg><span>Transactions</span></a>
+<a href="#analytics" title="Analytics" aria-label="Analytics"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-8m6 8V4m6 16V9m6 11V2"/></svg><span>Analytics</span></a>
+<a href="#investments" title="Investments" aria-label="Investments"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l7-7 4 4 7-9M15 6h6v6"/></svg><span>Investments</span></a>
+<a href="#planning" title="Budgets &amp; goals" aria-label="Budgets &amp; goals"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h16v14H3zM3 6l14-4v4M21 11h-7v5h7z"/></svg><span>Budgets &amp; goals</span></a>
+<a href="#habits" title="Habits" aria-label="Habits"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M7 2v6M17 2v6M8 15l3 3 5-5"/></svg><span>Habits</span></a>
+<a href="#subscriptions" title="Subscriptions" aria-label="Subscriptions"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></svg><span>Subscriptions</span></a>
+<a href="#reports" title="Reports" aria-label="Reports"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM9 11h6M9 16h6"/></svg><span>Reports</span></a>
+<a href="#settings" title="Settings" aria-label="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><span>Settings</span></a>
+</nav>
+<button id="open-form" class="primary" aria-label="Add entry" title="Add entry">＋<span> Add entry</span></button>
+</header>
+<main>
+<div class="welcome"><h1 id="greeting" tabindex="-1"></h1><div class="tools"><button id="find" title="Search transactions" aria-label="Search transactions"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6"/></svg></button>
+<button id="theme-toggle"></button><button class="avatar" id="profile" title="Wallet details" aria-label="Wallet details"></button></div>
+</div>
+<div id="demo-banner" hidden>Sample data · Changes are temporary <a href="index.html">Exit demo</a></div>
+<section id="overview" data-view>
+<article class="panel hero">
+<div><div class="actions"><h2 class="balance-label">Available balance</h2><button class="icon6" id="privacy" aria-label="Hide amounts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3l18 18"/></svg></button>
+<button class="icon6" id="lock-settings" title="Set up PIN" aria-label="Set up PIN"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path id="shackle" d="M8 10V7a4 4 0 0 1 8 0"/><path d="M12 15v2"/></svg></button></div><strong id="balance"></strong><div id="change"></div></div>
+<div class="trend"><div id="curve"></div><div id="ticks"></div><div id="point" aria-live="polite"></div></div>
+</article>
+<aside id="reminders" class="panel" hidden></aside>
+<section class="overview-grid">
+<article class="panel"><div class="split"><h2>Cash flow</h2><select id="chart-range" aria-label="Balance and cash flow period"><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select>
+</div>
+<div class="legend"><span><i class="income-dot"></i> Income</span><span><i class="expense-dot"></i> Expenses</span></div>
+<div class="bar-layout"><div id="chart-axis" class="axis"></div><div id="monthlyChart" class="bar-chart"></div></div><div id="chart-detail" class="chart-detail" aria-live="polite"></div></article>
+    <section class="panel activity"><div class="panel-head"><h2>Recent activity</h2><a class="text-link" href="#transactions">View all</a></div><div id="recent-list" class="stack"></div></section>
+</section>
+<section class="totals panel section-space"><div>All income<strong id="income"></strong></div><div>All expenses<strong id="expense"></strong></div><div>Spent this month<strong id="monthly-expense"></strong></div><div>Transactions<strong id="transaction-count"></strong></div></section>
+
+</section>
+<section id="analytics" data-view hidden class="section-space">
+<div class="panel pulse">
+  <div><p class="muted">Daily spending limit</p><strong id="daily"></strong><p id="daily-note" class="muted"></p><a href="#planning" class="text-link">Monthly budget ↗</a></div>
+  <div><p class="muted">Financial health score</p><strong id="score"></strong><details><summary>How it works</summary><p class="muted" id="formula"></p></details></div>
+  <div><h2>Spending insights</h2><p id="tip"></p><p class="muted" id="comparison"></p></div>
+</div>
+<div class="two-grid section-space"><article class="panel"><h2>Spending mix</h2>
+<div id="categoryChart" class="donut" role="img"><div class="donut-center"><strong id="donut-total"></strong></div></div>
+<div id="category-legend" class="category-legend"></div></article>
+<article class="panel"><h2>Top categories</h2><div id="ranked"></div></article>
+</div></section>
+<section class="two-grid section-space" id="habits" data-view hidden>
+  <article class="panel">
+    <div class="panel-head"><h2>No-spend calendar</h2><div class="actions"><button class="icon6" id="prev-month" aria-label="Previous month">‹</button><b id="calendar-title"></b><button class="icon6" id="next-month" aria-label="Next month">›</button></div></div>
+    <div id="calendar"></div>
+    <div class="cal-key muted"><span>● Confirmed</span><span>· Expense</span><span id="count-days"></span></div>
+    <p class="muted">Select a day to confirm or undo a no-spend day. Days with expenses are locked.</p>
+  </article>
+  <article class="panel">
+    <h2>Savings streak</h2><strong id="streak"></strong>
+    <p class="muted">Consecutive completed months with more income than expenses. Missing months break the streak.</p>
+    <div class="split section-space"><h2>Achievements</h2><span id="badge-count" class="muted"></span></div>
+    <div id="badges"></div>
+  </article>
+</section>
+    <section id="planning" data-view hidden class="section-space">
+      
+      <div class="two-grid">
+        <article class="panel">
+          <div class="panel-head"><div><h2>Monthly budget</h2><p class="muted" id="budget-month"></p></div><button class="secondary small" id="budget-edit">Set budget</button></div>
+          <div class="budget-values"><strong id="budget-spent">₹0.00</strong><span id="budget-limit">No limit</span></div>
+          <div class="progress-track" role="progressbar" id="budget-progress" aria-label="Budget usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="budget-fill"></div></div>
+          <div class="split"><span id="budget-percent" class="muted">Set a limit to start.</span><span id="budget-status" class="pill">Not set</span></div>
+          <div class="budget-remaining"><p class="muted" id="budget-remaining-label">Remaining budget</p><strong id="budget-remaining">—</strong></div>
+        </article>
+        <article class="panel" id="goals">
+          <div class="panel-head"><div><h2>Savings goals</h2><p class="muted">Track savings separately from your wallet.</p></div><button class="secondary small" id="add-goal">＋ Goal</button></div>
+          <div class="goal-summary"><span class="muted">Total goal savings</span><strong id="goal-total">₹0.00</strong></div>
+          <div id="goals-list" class="stack"></div>
+        </article>
+      </div>
+    </section>
+    <section class="section-space panel" id="subscriptions" data-view hidden>
+      <div class="panel-head"><div><h2>Subscription tracker</h2><p class="muted">Track renewals; record payments manually.</p></div><button class="primary small" id="add-sub">＋ Subscription</button></div>
+      <div class="sub-summary"><div><p class="muted">Estimated monthly cost</p><strong id="sub-total">₹0.00</strong></div><div><p class="muted">Due within 7 days or overdue</p><strong id="sub-due">0</strong></div></div>
+      <div id="subs-list" class="stack"></div>
+    </section>
+    <section class="section-space panel" id="reports" data-view hidden>
+      <div class="wrap-launch"><div><span class="eyebrow">Year in review</span><h2>Spendez Wrapped</h2></div><div class="actions"><select id="wrap-year" aria-label="Year in review"></select><button class="primary" id="wrap-open">View Wrapped ↗</button></div></div>
+      <div class="panel-head"><div><h2>Monthly financial report</h2><p class="muted">Compare with the previous month.</p></div><div class="actions"><input type="month" id="report-month" aria-label="Report month"><button class="secondary small" id="report-export">↓ Report CSV</button></div></div>
+      <div id="report-stats" class="report-grid"></div>
+      <div class="report-detail"><div><span class="muted">Largest spending category</span><strong id="report-top">—</strong></div><div><span class="muted">Expense change</span><strong id="report-change">—</strong></div><div><span class="muted">Net income rate</span><strong id="report-rate">—</strong></div></div>
+      <div id="report-categories" class="stack"></div>
+    </section>
+    <section class="section-space panel" id="transactions" data-view hidden>
+      <div class="panel-head"><div><h2>Transaction history</h2><p class="muted" id="result-count"></p></div><button class="secondary" id="export-btn">↓ Export all CSV</button></div>
+      <div class="filters">
+        <label>Search<input id="search" type="search" placeholder="Description or category"></label>
+        <label>Type<select id="filter"><option value="all">All transactions</option><option value="income">Income</option><option value="expense">Expense</option></select></label>
+        <label>From<input id="start-date" type="date"></label>
+        <label>To<input id="end-date" type="date"></label>
+        <button class="secondary" id="clear-dates">Clear dates</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Type</th><th class="right">Amount</th><th>Actions</th></tr></thead><tbody id="transaction-list"></tbody></table></div>
+    </section>
+    <section id="investments" data-view hidden>
+  <article class="panel">
+    <div class="panel-head"><div><h2>Portfolio</h2><p class="muted">Based on expenses in the Investment category</p></div>
+    <button class="primary" id="invest-add">＋ Investment</button></div>
+    <div class="report-grid" id="portfolio-totals"></div>
+    <p class="muted" id="valuation-note"></p>
+  </article>
+  <article class="panel section-space"><h2>Contributions</h2>
+    <p class="muted">Update each contribution’s value manually. Valuations never change your cash balance.</p>
+    <div id="holdings"></div>
+  </article>
+</section>
+<section id="settings" data-view hidden>
+<div class="settings-grid">
+<div class="panel subnav" aria-label="Settings sections" role="group"><button type="button" data-pref="0" aria-controls="pane-0">My profile</button><button type="button" data-pref="1" aria-controls="pane-1">Appearance</button><button type="button" data-pref="2" aria-controls="pane-2">Preferences</button><button type="button" data-pref="3" aria-controls="pane-3">Security</button><button type="button" data-pref="4" aria-controls="pane-4">Notifications</button><button type="button" data-pref="5" aria-controls="pane-5">Data management</button><button type="button" data-pref="6" aria-controls="pane-6">About</button></div>
+<article class="panel pane" id="pane-0">
+<h2>My profile</h2>
+<div class="person"><div id="picture"></div><div><h2 id="settings-name"></h2><p class="muted">Personal wallet · INR</p></div></div>
+<div class="actions"><button class="primary small" id="upload">Upload photo</button><button id="delete-photo" class="secondary small">Remove photo</button></div>
+<input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" hidden>
+<p class="muted">JPG, PNG or WebP up to 5 MB. Your photo is cropped to a square and stored in this browser.</p>
+<div class="pref"><b>Name &amp; wallet</b><button class="secondary small" id="edit-profile">Edit profile</button></div>
+</article>
+<article class="panel pane" id="pane-1" hidden>
+<h2>Appearance</h2>
+<div class="pref"><label for="appearance">Theme</label><select id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
+<div class="pref"><b>Accent colour</b><div id="swatches"></div></div>
+<label class="glass-label" for="glass">Glass transparency <output id="glass-output"></output></label>
+<input id="glass" type="range" min="0" max="75" step="1">
+<div class="preview71"><div><p class="eyebrow">Live preview</p><strong>Soft Focus Glass</strong></div><span>Spendez</span></div>
+<div class="actions"><button class="primary small" id="apply-look">Save appearance</button><button class="secondary small" id="cancel-look">Cancel</button><button class="secondary small" id="reset-look">Preview defaults</button></div>
+<div class="pref desktop-only"><label for="layout">Sidebar</label><select id="layout"><option value="full">Expanded</option><option value="small">Icons only</option></select></div>
+</article>
+<article class="panel pane" id="pane-2" hidden>
+<h2>Transaction categories</h2><p class="muted">Add labels for your own expenses and income. Removing a label keeps past records intact.</p>
+<form id="category-form"><label>New category<input id="custom-name" required maxlength="32" placeholder="e.g. Gym"></label><button class="primary small">Add category</button></form>
+<div id="custom-list"></div><h3>Included categories</h3><div id="included"></div>
+</article>
+<article class="panel pane" id="pane-3" hidden>
+<h2>Security</h2>
+<div class="pref"><div><b>PIN protection</b><p id="protection" class="muted"></p></div><button id="settings-pin" class="secondary small">Manage</button></div>
+<div class="pref"><div><label for="idle">Auto-lock after inactivity</label><p id="idle-note" class="muted"></p></div><select id="idle"><option value="0">Off</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
+<div class="pref"><div><b>Amounts</b><p id="visibility" class="muted"></p></div><button id="settings-eye" class="secondary small">Hide</button></div>
+<button class="primary small" id="lock-now">Lock now</button>
+<p class="muted">The PIN protects this screen. Browser data and downloaded backups remain unencrypted.</p>
+</article>
+<article class="panel pane" id="pane-4" hidden>
+<h2>Notifications</h2><p class="muted">Reminders appear on Overview while Spendez is open. They stay on this device.</p>
+<div id="switches"></div><h3>Current reminders</h3><div id="notice-preview"></div>
+</article>
+<article class="panel pane" id="pane-5" hidden>
+<h2>Data management</h2><p class="muted">Backups include financial records, manual valuations, your photo and personal preferences. PINs, lock settings and sessions stay on this device. Keep the file private.</p>
+<div class="pref"><b>Full JSON backup</b><button id="backup" class="primary small">Download backup</button></div>
+<div class="pref"><b>Restore from JSON</b><button id="import" class="secondary small">Choose file</button><input type="file" hidden id="restore-file" accept=".json,application/json"></div>
+<div class="pref"><b>Transaction history</b><button class="secondary small" id="settings-export">Export CSV</button></div>
+<p role="status" id="data-message"></p>
+</article>
+<article class="panel pane" id="pane-6" hidden><h2>Spendez V7.1</h2><p>Spend smarter. Live better.</p><p class="muted">This update adds profile photos, live appearance controls, custom categories, automatic locking, in-app reminders and JSON backups.</p><p class="muted">Data is saved in this browser profile. Clearing site data removes it. Back up your records before switching devices.</p><a href="?demo=1" class="text-link">Explore sample data ↗</a></article>
+</div></section>
+<dialog id="restore-dialog" aria-labelledby="restore-title"><div class="dialog-head"><h2 id="restore-title">Replace saved data?</h2><button class="close" data-close aria-label="Cancel restore">×</button></div>
+<p id="restore-summary"></p><p class="muted">This replaces your records and personal preferences. Your current PIN and lock settings stay unchanged. Download a backup first if you need to keep the current data.</p>
+<div class="actions"><button class="secondary" data-close>Cancel</button><button id="restore-confirm" class="danger">Replace data</button></div></dialog>
+<footer>Spendez · Spend smarter. Live better. &nbsp; <a id="demo-link" href="?demo=1">Explore with sample data</a></footer>
+  </main>
+
+  <dialog id="value-box" aria-labelledby="value-title">
+  <div class="dialog-head"><h2 id="value-title">Update value</h2><button class="close" data-close aria-label="Close">×</button></div>
+  <form id="value-form"><p id="value-name"></p><label>Current value (₹)<input type="number" step=".01" min="0" max="999999999999" id="valuation" required></label>
+  <button class="primary">Save value</button><button type="button" id="value-reset" class="secondary">Use original cost</button></form>
+</dialog>
+<dialog id="first-visit" aria-labelledby="intro-heading" aria-describedby="intro-copy">
+  <div class="intro-brand">Spendez</div>
+  <h2 id="intro-heading">Welcome to Spendez</h2>
+  <p id="intro-copy">Track expenses, set a budget and see how much you’ve saved. Your entries stay in this browser on this device.</p>
+  <form id="intro-form">
+    <label>Display name (optional)<input id="intro-name" maxlength="40" placeholder="Your first name or nickname" autocomplete="off"></label>
+    <button class="primary" type="submit">Get started</button>
+  </form>
+  <a href="?demo=1">Explore with sample data ↗</a>
+</dialog>
+<dialog id="wrapped" aria-label="Spendez Wrapped">
+  <div class="dialog-head"><b id="wrap-title"></b><button class="close" data-close aria-label="Close Wrapped">×</button></div>
+  <div id="wrap-story" aria-live="polite"></div>
+  <div class="split"><button class="secondary" id="back-story">Back</button><span id="page-story"></span><button class="primary" id="next-story">Next</button></div>
+</dialog>
+<dialog id="account"><div class="dialog-head"><h2>Personal wallet</h2><button class="close" data-close aria-label="Close">×</button></div>
+<div class="cardface"><b>Spendez</b><p id="wallet-value"></p><span id="wallet-name"></span> · INR</div>
+<form id="name-form"><label>Display name<input id="display-name" maxlength="40" required></label><button class="primary">Save name</button></form><br><button class="secondary" id="wallet-pin">Privacy &amp; app lock</button><br><p id="today-label"></p><p class="muted">This virtual card displays your recorded balance. It cannot make payments.</p></dialog>
+<dialog id="transaction-dialog"><div class="dialog-head"><h2 id="transaction-title">Add transaction</h2><button class="close" data-close aria-label="Close">×</button></div>
+    <form id="transaction-form">
+      <label>Description<input id="description" maxlength="100" required placeholder="e.g. College lunch"></label>
+      <label>Amount (₹)<input id="amount" type="number" min="0.01" max="999999999" step="0.01" required></label>
+      <div class="form-grid"><label>Type<select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></label><label>Category<select id="category"><option>Food</option><option>Travel</option><option>Shopping</option><option>Education</option><option>Salary</option><option>Pocket Money</option><option>Subscriptions</option><option>Health</option><option>Investment</option><option>Other</option></select></label></div>
+      <label>Date<input id="date" type="date" required></label><button class="primary" type="submit">Save transaction</button>
+    </form>
+  </dialog>
+  <dialog id="budget-dialog"><div class="dialog-head"><h2>Set monthly budget</h2><button class="close" data-close aria-label="Close">×</button></div>
+    <form id="budget-form"><label>Budget for this month (₹)<input id="budget-input" type="number" min="0" max="999999999" step="0.01" required></label><p class="muted">Enter 0 to remove the limit.</p><button class="primary" type="submit">Save budget</button></form>
+  </dialog>
+  <dialog id="goal-dialog"><div class="dialog-head"><h2 id="goal-title">New savings goal</h2><button class="close" data-close aria-label="Close">×</button></div>
+    <form id="goal-form"><label>Goal name<input id="goal-name" maxlength="70" placeholder="e.g. New laptop" required></label><label>Target (₹)<input id="goal-target" type="number" min=".01" max="999999999" step=".01" required></label><label>Already saved (₹)<input id="goal-saved" type="number" min="0" max="999999999" step=".01" value="0" required></label><button class="primary" type="submit">Save goal</button></form>
+  </dialog>
+  <dialog id="deposit-dialog"><div class="dialog-head"><h2>Add savings</h2><button class="close" data-close aria-label="Close">×</button></div>
+    <form id="deposit-form"><p class="muted" id="deposit-name"></p><label>Amount saved (₹)<input id="deposit-amount" type="number" min=".01" max="999999999" step=".01" required></label><p class="muted">Updates the goal only; does not move money or change your recorded wallet balance.</p><button class="primary" type="submit">Add savings</button></form>
+  </dialog>
+  <dialog id="sub-dialog"><div class="dialog-head"><h2 id="sub-title">New subscription</h2><button class="close" data-close aria-label="Close">×</button></div>
+    <form id="sub-form"><label>Subscription name<input id="sub-name" maxlength="70" placeholder="e.g. Gym membership" required></label><label>Price (₹)<input id="sub-price" type="number" min=".01" max="999999999" step=".01" required></label><label>Billing cycle<select id="sub-cycle"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="weekly">Weekly</option></select></label><label>Next payment date<input id="sub-date" type="date" required></label><button class="primary" type="submit">Save subscription</button></form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="pin-box" aria-labelledby="pin-title" aria-describedby="pin-info">
+  <div class="dialog-head"><h2 id="pin-title">Privacy lock</h2><button id="pin-cancel" aria-label="Cancel" class="close">×</button></div>
+  <p id="pin-info" class="muted"></p>
+  <form id="pin-form" autocomplete="off">
+    <fieldset id="modes">
+      <legend>Choose your protection</legend>
+      <label><input type="checkbox" id="privacy-mode"><span>Privacy Mode<small>Hide amounts on refresh. Enter your PIN to show them.</small></span></label>
+      <label><input type="checkbox" id="app-mode"><span>App Lock<small>Lock the whole dashboard on refresh or when you press the padlock.</small></span></label>
+    </fieldset>
+    <label id="current-row">Current PIN<input id="pin-current" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off"></label>
+    <label id="replace-row"><input type="checkbox" id="replace-pin"> Change my PIN</label>
+    <label id="new-row">New 6-digit PIN<input id="pin-new" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="new-password"></label>
+    <label id="repeat-row">Confirm PIN<input id="pin-repeat" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="new-password"></label>
+    <label id="remember-row" hidden><input type="checkbox" id="remember-refresh"> Skip PIN on refresh for 15 minutes in this tab</label>
+    <p id="pin-message" role="alert"></p>
+    <button id="pin-submit" class="primary">Enable PIN</button>
+    <button id="pin-remove" type="button" class="secondary">Remove PIN</button>
+  </form>
+</dialog>
+</body>
+</html>
